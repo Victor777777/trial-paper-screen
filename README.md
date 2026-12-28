@@ -19,6 +19,10 @@ exactly the papers that need checking most.
 
 This skill is the fetch, automated, for anyone with access. The list it ships with is ours; it takes any list.
 
+A third list, `targets/melanoma_open_no_login.csv`, holds 118 of those papers that Semantic Scholar reports as free
+to read on the publisher's site but that refuse scripts (403 or an HTML page instead of the PDF). They need no
+login, only a browser: anyone can run the loop on that list.
+
 ## What it does
 
 1. You clone the repo, run `./install.sh`, open Claude Code in the folder and type `/paper-screen`.
