@@ -1,0 +1,9 @@
+.venv/
+data/
+logs/
+out/
+inbox/*
+!inbox/.gitkeep
+__pycache__/
+*.pyc
+.DS_Store
