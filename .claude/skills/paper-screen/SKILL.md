@@ -23,7 +23,7 @@ Paths below are relative to the repository root. `PY` means `.venv/bin/python -I
 
 creates `.venv`, installs the requirements and links this skill into `~/.claude/skills`.
 
-## 1. Which tool fetches the papers
+## 1. Which tool fetches the papers, and what we learned testing it
 
 Check, in this order, which browser or desktop tool you have in this session:
 
@@ -31,13 +31,33 @@ Check, in this order, which browser or desktop tool you have in this session:
    tool to switch it on): the user's real Chrome, with their library session already in it. Best choice.
 2. **Computer use** (`mcp__computer-use__*` or `mcp__remote-devices__computer_*`, or an enable tool): their
    desktop; you open their usual browser and work in it. Second choice.
-3. **The built-in browser** (`mcp__Claude_Browser__*`): a separate browser with no session. Works only if the
-   user logs in to their library inside it first.
+3. **The built-in browser** (`mcp__Claude_Browser__*`) or a DevTools-driven Chrome (`mcp__chrome-devtools__*`):
+   a separate browser with no session, and publishers treat it as automation. Works only if the user logs in
+   to their library inside it and sits next to it (see the Cloudflare point below).
 4. None of these: tell the user the fetch is by hand (section 3) and offer to set the tool up: the Claude in
    Chrome extension, or computer use in the Claude desktop app.
 
 Load the matching skill (`chrome-browser`, `computer-use`, `built-in-browser`) if one is listed, and follow its
 access rules.
+
+Tested on 2026-12-28 with a DevTools-driven Chrome on open-access articles, no login:
+
+- **Cloudflare.** Elsevier (Lancet, Annals of Oncology), Oxford Academic and ASCO put a "Verify you are human"
+  box in front of every page when the browser is driven by automation. You never click that box: it is the
+  user's to click, and Claude Code refuses it anyway. Say so before starting: "when a verify box appears, click
+  it, I wait." In the user's own Chrome through the Claude in Chrome extension the check usually passes on its
+  own; if it does not, the user clicks it. If a box comes back on every single page, the loop is not viable on
+  that publisher that day: mark the items `captcha` and move on to the next publisher.
+- **Where the PDF goes.** By default Chrome opens the PDF in its viewer instead of saving it. Two ways out: ask
+  the user to switch on "Download PDFs" in Chrome (`chrome://settings/content/pdfDocuments`), after which every
+  PDF link saves straight to `~/Downloads`; or, in the viewer, click its own "Download" button (it is in the
+  page tree as `button "Download"`). Wiley: article page → "Download PDF" → viewer → Download → file in
+  `~/Downloads`, collected under its PMID by the DOI printed inside: this full path worked. Elsevier: the
+  "Download PDF" link sometimes does not react under a cookie banner; open the link's own URL
+  (`.../action/showPdf?pii=...`) in the tab instead.
+- **Cookie banners** sit over the page on Wiley and Elsevier: click "Reject All" or "Accept All" once per site.
+- **Check every paper with `fetch_collect.py --expect <pmid>`** before moving on; it tells you whether a file
+  arrived and matched. Do not trust a click.
 
 ## 2. The list and the plan
 

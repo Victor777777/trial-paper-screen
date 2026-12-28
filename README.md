@@ -54,6 +54,17 @@ The statcheck, Carlisle, text-pattern and seeded-RNG modules are copied from Cas
 image matching, curve reading and registry comparison come from the screen running on our Mac mini for the
 melanoma corpus; this package is the PDF-only version with the model judge replaced by Claude Code's own eyes.
 
+## What is tested and what is not
+
+The scripts are tested end to end: the plan, the collector (a fresh download filed under its PMID by the DOI
+printed inside), the status marks, the zip, and the full screen on seven open-access PDFs. The browser loop was
+tested on 2026-12-28 with a DevTools-driven Chrome, no login, on open-access articles: Wiley went through the
+whole path (article page, PDF link, viewer, download, collected under its PMID). Elsevier, Oxford Academic and
+ASCO put a Cloudflare "verify you are human" box in front of a browser driven by automation; the person has to
+click it, Claude never does. In your own Chrome through the Claude in Chrome extension that check usually passes
+on its own, but we have not run the loop with a real library login yet. If you do, open an issue and say what
+happened: that is the test we need.
+
 ## Rules
 
 - Only papers you can read under your own access. The loop opens one paper, waits, opens the next: a reader
