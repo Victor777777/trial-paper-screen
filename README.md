@@ -59,21 +59,27 @@ registry comes from the public ClinicalTrials.gov API instead of our local copy.
 
 ## Run it
 
-You need Python 3.11 or later and [Claude Code](https://claude.com/claude-code).
+You need Python 3.11 or later, [Claude Code](https://claude.com/claude-code), and for the automatic fetch either
+the Claude in Chrome extension or computer use in the Claude desktop app (so Claude can work in your browser,
+with your library session).
 
 ```
 git clone https://github.com/Victor777777/trial-paper-screen
 cd trial-paper-screen
-python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
+./install.sh
 claude
 ```
 
 Then type `/paper-screen`. Claude Code will:
 
-1. Take the target list (`targets/melanoma_wall_list.csv`, 1,346 papers; the `priority` column puts the
-   143 result papers first) and help you get the PDFs into `inbox/`, named `PMID<number>.pdf`. By hand through
-   your library, or with a browser tool you have connected (Claude in Chrome, computer use), one paper at a
-   time, through your own login. It never asks for your credentials and never bulk-downloads.
+1. **Fetch the papers through your own access.** It builds a plan from the target list
+   (`targets/melanoma_wall_list.csv`, 1,346 papers; the 143 result papers first), asks you for your library's
+   proxy prefix, then opens each paper in your browser, one at a time, clicks the PDF, waits about 30 seconds,
+   and files the download as `inbox/PMID<number>.pdf` (`screen/fetch_plan.py`, `screen/fetch_collect.py`).
+   When a login page appears it stops and asks you to log in; it never sees or stores your credentials. A paywall
+   is marked "no access" and skipped; a CAPTCHA or rate-limit page stops the loop for ten minutes. The 143
+   result papers take about an hour and a half of browser time, and you can walk away. Without a browser tool it
+   gives you the links in batches of 20 and sorts whatever you download.
 2. Run `./run.sh`: ingest, text and stats, registry, panels, image pairs, copy-move, survival curves, curve ink,
    blots, review queue, report. A batch of 20 papers takes a few minutes on a laptop.
 3. Read the review queue itself and record a verdict per item.
@@ -95,7 +101,8 @@ screen, read every flagged item against the originals, and publish what holds, w
 
 ## Rules
 
-- Only papers you can read under your own access. No shadow libraries. Reader copies, one at a time.
+- Only papers you can read under your own access. No shadow libraries. Reader copies, one at a time, at a
+  human pace: the fetch loop opens one paper, waits, opens the next. It is a reader with a licence, not a crawler.
 - Wording, in every file and every message: "the same image under different labels", "the p printed does not
   follow from the interval", "the abstract and the registry disagree". Never "fraud", "manipulation" or
   "misconduct". An automated matcher and one model read are not a finding. A person comparing the originals is.
